@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    ports:
+      - "${PORT:-5000}:5000"  
+    environment:
+      - DATABASE_URL=postgresql://todo_user:todo_pass@db:5432/tododb
+      - SECRET_KEY=mysecretkey
+      - PORT=5000
+    volumes:
+      - ./static:/app/static  
+      - pip_cache:/tmp/.cache/pip  
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped  
+    command: python app.py 
+  db:
+    image: postgres:alpine 
+    environment:
+      - POSTGRES_DB=tododb
+      - POSTGRES_USER=todo_user
+      - POSTGRES_PASSWORD=todo_pass
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U todo_user -d tododb"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  pip_cache:
+
+

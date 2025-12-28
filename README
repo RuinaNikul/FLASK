@@ -1,0 +1,30 @@
+http://localhost:5000
+для проверки работоспособности
+
+    docker-compose exec db psql -U todo_user -d tododb
+посмотреть таблицы через docker есть ли вообще связь и какая база данных
+
+    \dt
+Выполнение запроса на выборку данных из таблицы todo
+
+SELECT * FROM todo;
+в таблице видим что связь имеется и проверяем есть ли логи бд
+    docker-compose logs db
+
+задаем новую задачу и потом проверяем появилась ли она
+    INSERT INTO todo (title, completed) VALUES ('Тестовая задача', false);
+
+и удаляем задачу
+    DELETE FROM todo WHERE id = 1;
+
+
+проверка через приложение
+Создайте новый todo для Тестовая
+    curl -X POST http://localhost:5000/todos -H "Content-Type: application/json" -d '{"title": "test"}'
+#(CURL ТОЛЬКО ДЛЯ БАША)
+
+проверка создался ли массив с новым id
+    curl http://localhost:5000/todos
+
+и проверка в базе появился ли тест
+    docker-compose exec db psql -U todo_user -d tododb
